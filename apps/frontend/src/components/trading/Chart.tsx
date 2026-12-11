@@ -50,12 +50,14 @@ export function Chart() {
       height: chartContainerRef.current.clientHeight,
     })
 
+    const upColor = sampleCandles ? '#eeeefa' : '#10b981'
+    const downColor = sampleCandles ? '#777786' : '#ef4444'
     const candlestickSeries = chart.addSeries(CandlestickSeries, {
-      upColor: '#eeeefa',
-      downColor: '#777786',
+      upColor,
+      downColor,
       borderVisible: false,
-      wickUpColor: '#eeeefa',
-      wickDownColor: '#777786',
+      wickUpColor: upColor,
+      wickDownColor: downColor,
     }) as unknown as ISeriesApi<'Candlestick'>
 
     chartRef.current = chart
