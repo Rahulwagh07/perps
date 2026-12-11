@@ -63,6 +63,6 @@ export const examples = [
   sample('ETH', 3245.18, 3, -0.4),
   sample('SOL', 182.47, 5, 8),
   sample('BNB', 648.22, 6, -2),
-  sample('AVAX', 32.89, 2, 40),
+  sample('ZEC', 32.89, 2, 40),
   sample('LINK', 21.17, 4, -60),
 ]
