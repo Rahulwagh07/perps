@@ -29,6 +29,7 @@ export function Orderbook() {
       <div className="flex-1 overflow-hidden flex flex-col">
         {/* Asks - rendered bottom up */}
         <div className="flex-1 flex flex-col justify-end overflow-hidden">
+          {!asks.length && <span className="book-empty">No asks</span>}
           {asks.map((ask, i) => (
             <div
               key={`ask-${i}`}
@@ -51,18 +52,19 @@ export function Orderbook() {
           ))}
         </div>
 
-        {/* spread / mark price indicator */}
-        <div className="py-2 px-2 border-y border-zinc-800 flex items-center gap-3 font-sans">
-          <span className="text-emerald-500 font-medium text-sm">
-            {bids.length > 0 ? formatPrice(bids[0].price) : '--'}
-          </span>
-          <span className="text-zinc-500 text-xs  decoration-zinc-600">
-            {asks.length > 0 ? formatPrice(asks[asks.length - 1].price) : '--'}
+        <div className="book-spread">
+          <span>Spread</span>
+          <span>
+            {asks.length && bids.length
+              ? formatPrice(
+                  Number(asks[asks.length - 1].price) - Number(bids[0].price)
+                )
+              : '—'}
           </span>
         </div>
-
         {/* Bids- rendered top down */}
         <div className="flex-1 overflow-hidden">
+          {!bids.length && <span className="book-empty">No bids</span>}
           {bids.map((bid, i) => (
             <div
               key={`bid-${i}`}

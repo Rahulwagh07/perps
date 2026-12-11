@@ -1,3 +1,4 @@
+import { TerminalBar } from '../components/trading/TerminalBar'
 import { useState } from 'react'
 import { ArrowUpRight, Plus, ArrowUp } from 'lucide-react'
 import { Link } from 'react-router-dom'
@@ -49,9 +50,7 @@ export function Landing() {
               </p>
             </div>
             <div className="preview">
-              <div className="preview-bar">
-                <Brand />
-              </div>
+              <TerminalBar />
               <Terminal
                 instrument={instrument}
                 markets={examples.map(item => item.activeMarket)}

@@ -163,7 +163,7 @@ export function OrderEntry() {
           ) : (
             <div className="relative w-full">
               <span className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500 text-xs">
-                USDT
+                {activeMarket.slug.split(/[-_]/)[1] ?? 'USDT'}
               </span>
               <Input
                 type="number"

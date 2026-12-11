@@ -26,15 +26,13 @@
 .landing .nav-cta,
 .landing .btn,
 .landing .hero-actions,
-.preview-bar,
 .landing footer,
 .landing footer a {
   display: flex;
   align-items: center;
 }
 .landing .nav,
-.landing footer,
-.preview-bar {
+.landing footer {
   justify-content: space-between;
   padding: 0 clamp(16px, 3vw, 56px);
 }
@@ -201,17 +199,6 @@
   border-radius: 8px;
   overflow: hidden;
   box-shadow: 0 18px 60px #0006;
-}
-.preview-bar {
-  padding: 0 14px;
-  height: 44px;
-}
-.landing .preview-bar .wordmark {
-  font-size: 18px;
-  gap: 4px;
-}
-.landing .preview-bar svg {
-  width: 22px;
 }
 .questions details {
   border-bottom: 1px solid var(--rule);

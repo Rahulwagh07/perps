@@ -13,41 +13,205 @@
   display: flex;
   flex-direction: column;
 }
-.desk-header {
+.desk-header,
+.account-controls,
+.wallet-balance,
+.connection,
+.desk-action,
+.logout-trigger {
   display: flex;
   align-items: center;
-  gap: 24px;
-  padding: 6px 12px;
-  border-bottom: 1px solid #242428;
 }
-.desk-header .wordmark {
+.desk-header {
+  flex: none;
+  gap: 18px;
+  min-height: 46px;
+  padding: 6px 12px;
+  border-bottom: 1px solid #29292f;
+  background: #0c0c0e;
+  color: #f4f4fa;
+}
+.desk-header .wordmark,
+.landing .desk-header .wordmark {
   display: flex;
   align-items: center;
   gap: 6px;
-  font: bold 21px Arial;
+  font:
+    bold 20px Arial,
+    sans-serif;
   letter-spacing: -1px;
 }
-.desk-header svg[viewBox='0 0 36 32'] {
-  width: 25px;
-  color: #aeabff;
+.desk-header .wordmark svg,
+.landing .desk-header .wordmark svg {
+  width: 24px;
+  color: #b4afff;
+}
+.desk-title,
+.connection,
+.desk-action,
+.deposit-field label,
+.chart-source {
+  font:
+    500 11px 'IBM Plex Mono',
+    monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
 }
 .desk-title {
   color: #b4afff;
+  border-left: 1px solid #303036;
+  padding-left: 18px;
 }
-.desk-header #deposit-btn {
-  background: #222227;
-  border: 1px solid #34343a;
+.account-controls {
+  margin-left: auto;
+  gap: 10px;
+}
+.connection {
+  font-size: 10px;
+  color: #b5b4bf;
+  gap: 7px;
+  margin-right: 10px;
+}
+.connection::before {
+  content: '';
+  background: #ed7594;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+.connection[data-status='connected']::before {
+  background: #49cfbb;
+}
+.connection[data-status='connecting']::before {
+  background: #edb95e;
+}
+.wallet-balance {
+  font:
+    12px 'IBM Plex Mono',
+    monospace;
+}
+.wallet-balance svg {
+  margin-right: 8px;
+  color: #b4afff;
+}
+.desk-action,
+.logout-trigger {
+  background: #18181d;
+  border: 1px solid #35353e;
   border-radius: 4px;
+  height: 32px;
+  padding: 0 12px;
+  justify-content: center;
+  gap: 6px;
+}
+.logout-trigger {
+  width: 32px;
+  padding: 0;
+  color: #c4c3d0;
+}
+.desk-action:hover,
+.logout-trigger:hover {
+  border-color: #b4afff;
+}
+.desk-action.primary,
+#deposit-btn {
+  background: #f4f4fa;
+  color: #101014;
+  border-color: transparent;
+}
+.desk-action.primary:hover,
+#deposit-btn:hover {
+  background: #dcd9ff;
+}
+.terminal-dialog[role='dialog'] {
+  width: min(400px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+  border-radius: 12px;
+  border: 1px solid #34343e;
+  background: linear-gradient(140deg, #19191f, #101013);
+  color: #f4f4fa;
+  font-family: 'IBM Plex Sans', Arial, sans-serif;
+  padding: 26px;
+  gap: 10px;
+}
+.dialog-icon {
+  color: #b4afff;
+  margin-bottom: 8px;
+}
+.terminal-dialog h2 {
+  font:
+    500 27px/1.1 Arial,
+    sans-serif;
+  letter-spacing: -0.045em;
+}
+.dialog-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 16px;
+}
+.dialog-actions button {
+  height: 40px;
+}
+.dialog-actions button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.deposit-field {
+  margin-top: 12px;
+}
+.deposit-field label {
+  color: #ceccd6;
+}
+.deposit-field > div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid #36363f;
+  border-radius: 5px;
+  padding: 10px 12px;
+  background: #0c0c0e;
+  margin: 6px 0;
+}
+.deposit-field > div:focus-within {
+  border-color: #b4afff;
+}
+.deposit-field input {
+  min-width: 0;
+  flex: 1;
+  background: transparent;
+  outline: none;
+  font:
+    20px 'IBM Plex Mono',
+    monospace;
+}
+.deposit-field span,
+.deposit-field p {
+  font-size: 12px;
+  color: #aeadba;
+}
+.deposit-field:has([aria-invalid='true']) p {
+  color: #ed7594;
+}
+.chart-source {
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+  left: 10px;
+  top: 10px;
+  color: #b4afff;
+  font-size: 10px;
+  background: #101012dc;
+  padding: 4px;
 }
 .desk {
   flex: 1;
   min-height: 0;
   display: grid;
-  grid-template-columns: clamp(145px, 13vw, 225px) minmax(0, 1fr) clamp(
-      215px,
-      19vw,
-      340px
-    ) clamp(260px, 20vw, 330px);
+  grid-template-columns:
+    clamp(145px, 13vw, 225px) minmax(0, 1fr) clamp(215px, 19vw, 340px)
+    clamp(260px, 20vw, 330px);
   grid-template-rows: minmax(0, 1fr) clamp(125px, 24%, 300px);
   grid-template-areas: 'markets plot book order' 'markets activity activity order';
   gap: 5px;
@@ -214,19 +378,19 @@
   padding: 4px 8px;
   font-weight: 500;
 }
-.preview-positions table {
+.positions-table {
   width: 100%;
   text-align: right;
 }
-.preview-positions th {
+.positions-table th {
   color: #a6a5b1;
   font-weight: 400;
 }
-.preview-positions td {
+.positions-table td {
   border-top: 1px solid #252529;
   padding-block: 6px;
 }
-.preview-positions tr > :first-child {
+.positions-table tr > :first-child {
   text-align: left;
 }
 .desk-tabs {
@@ -276,19 +440,67 @@
     display: block;
   }
 }
-@media (max-width: 560px) {
-  .desk-title,
-  .desk-header .wordmark svg {
+@media (max-width: 720px) {
+  .connection {
     display: none;
   }
+  .account-controls {
+    gap: 6px;
+  }
   .desk-header {
-    gap: 4px;
+    gap: 6px;
     padding-inline: 8px;
   }
-  .desk-header #deposit-btn {
+  .desk-header:has(.account-controls) .desk-title,
+  .wallet-balance svg {
+    display: none;
+  }
+  #deposit-btn {
     padding-inline: 8px;
   }
-  .desk-header .ml-auto {
-    gap: 4px;
+}
+@media (max-width: 400px) {
+  .exchange .desk-header .wordmark {
+    font-size: 0;
+    gap: 0;
   }
+  .wallet-balance {
+    font-size: 11px;
+  }
+}
+.book-empty {
+  display: block;
+  text-align: center;
+  color: #9998a4;
+  padding: 24px 0;
+}
+.book-spread {
+  display: flex;
+  justify-content: space-between;
+  padding: 7px 10px;
+  background: #1d1d23;
+  color: #c8c8d1;
+}
+.activity-empty {
+  padding: 20px 0;
+  text-align: center;
+  color: #9998a4;
+}
+.activity [role='tabpanel'] {
+  padding-inline: 8px;
+}
+.activity [role='tab'] {
+  height: auto;
+  font-weight: 500;
+}
+.activity th {
+  height: auto;
+  color: #a6a5b1;
+  font-weight: 400;
+}
+.activity td {
+  padding-block: 6px;
+}
+.positions-table tbody tr:hover {
+  background: #19191d;
 }
