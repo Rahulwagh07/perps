@@ -6,15 +6,14 @@ import type {
   Time,
   CandlestickData,
 } from 'lightweight-charts'
-import { useMarketStore } from '../../store/market'
+import { useInstrument } from './instrument'
 import { api } from '../../lib/api'
-import { useWebSocket } from '../../hooks/useWebSocket'
 import { CHART_INTERVALS, type ChartInterval } from '../../lib/constants'
 import { fromScale } from '../../lib/utils'
 
 export function Chart() {
   const chartContainerRef = useRef<HTMLDivElement>(null)
-  const { activeMarket } = useMarketStore()
+  const { activeMarket, depth, sampleCandles } = useInstrument()
   const chartRef = useRef<IChartApi | null>(null)
   const seriesRef = useRef<ISeriesApi<'Candlestick'> | null>(null)
   const lastCandleRef = useRef<CandlestickData | null>(null)
@@ -23,7 +22,6 @@ export function Chart() {
     string | null
   >(null)
   const [noData, setNoData] = useState(false)
-  const { depth } = useWebSocket()
 
   useEffect(() => {
     if (!chartContainerRef.current) return
@@ -34,60 +32,64 @@ export function Chart() {
         attributionLogo: false,
       },
       grid: {
-        vertLines: { color: '#27272A' },
-        horzLines: { color: '#27272A' },
+        vertLines: { color: '#242429' },
+        horzLines: { color: '#242429' },
       },
       crosshair: {
         mode: 0,
       },
       timeScale: {
-        borderColor: '#27272A',
+        timeVisible: true,
+        secondsVisible: false,
+        borderColor: '#242429',
       },
       rightPriceScale: {
-        borderColor: '#27272A',
+        borderColor: '#242429',
       },
       width: chartContainerRef.current.clientWidth,
       height: chartContainerRef.current.clientHeight,
     })
 
     const candlestickSeries = chart.addSeries(CandlestickSeries, {
-      upColor: '#10B981',
-      downColor: '#EF4444',
+      upColor: '#eeeefa',
+      downColor: '#777786',
       borderVisible: false,
-      wickUpColor: '#10B981',
-      wickDownColor: '#EF4444',
+      wickUpColor: '#eeeefa',
+      wickDownColor: '#777786',
     }) as unknown as ISeriesApi<'Candlestick'>
 
     chartRef.current = chart
     seriesRef.current = candlestickSeries
 
-    const handleResize = () => {
-      if (chartContainerRef.current) {
-        chart.applyOptions({
-          width: chartContainerRef.current.clientWidth,
-          height: chartContainerRef.current.clientHeight,
-        })
+    const observer = new ResizeObserver(() => {
+      const el = chartContainerRef.current
+      if (el?.clientWidth && el.clientHeight) {
+        chart.resize(el.clientWidth, el.clientHeight)
+        if (sampleCandles) chart.timeScale().fitContent()
       }
-    }
-
-    window.addEventListener('resize', handleResize)
-
+    })
+    observer.observe(chartContainerRef.current)
     return () => {
-      window.removeEventListener('resize', handleResize)
+      observer.disconnect()
       chart.remove()
     }
-  }, [])
-
+  }, [sampleCandles])
   // Fetch klines data from backend
   useEffect(() => {
     if (!seriesRef.current || !activeMarket) return
+    if (sampleCandles) {
+      seriesRef.current.setData(sampleCandles(interval))
+      chartRef.current?.timeScale().fitContent()
+      return
+    }
+    let stale = false
     const fetchKlines = async () => {
       try {
         const res = await api.get(
           `/klines?marketId=${activeMarket.id}&interval=${interval}`
         )
         const data = res.data
-        if (!Array.isArray(data)) return
+        if (stale || !Array.isArray(data)) return
         const formattedData = data.map(
           (d: {
             time: string | number
@@ -114,6 +116,7 @@ export function Chart() {
         setHistoryLoadedForMarket(activeMarket.id)
 
         setTimeout(() => {
+          if (stale) return
           const timeScale = chartRef.current?.timeScale()
           if (timeScale && formattedData.length > 0) {
             const totalCandles = formattedData.length
@@ -130,7 +133,10 @@ export function Chart() {
     }
 
     fetchKlines()
-  }, [activeMarket, interval])
+    return () => {
+      stale = true
+    }
+  }, [activeMarket, interval, sampleCandles])
 
   // real time live update for the current candle
   useEffect(() => {
@@ -191,9 +197,11 @@ export function Chart() {
 
   return (
     <div className="relative h-full w-full bg-zinc-950 flex flex-col border-r border-zinc-800">
-      <div className="p-3 border-b border-zinc-800 flex items-center gap-4">
-        <h2 className="text-lg font-bold text-zinc-100">
-          {activeMarket ? activeMarket.slug.replace('_PERP', '') : 'Loading...'}
+      <div className="px-2 py-1.5 border-b border-zinc-800 flex items-center gap-2">
+        <h2 className="text-sm font-semibold text-zinc-100">
+          {activeMarket
+            ? activeMarket.slug.replace('_PERP', '').replace('_', '/')
+            : 'Loading...'}
         </h2>
         {activeMarket && (
           <div className="flex bg-zinc-900 rounded-md p-0.5 border border-zinc-800">
@@ -201,9 +209,9 @@ export function Chart() {
               <button
                 key={inv}
                 onClick={() => setIntervalVal(inv)}
-                className={`px-3 py-1 text-xs font-medium rounded transition-all ${
+                className={`px-2 py-1 text-xs font-medium rounded transition-all ${
                   interval === inv
-                    ? 'bg-zinc-800 text-cyan-400'
+                    ? 'bg-zinc-800 text-white'
                     : 'text-zinc-400 hover:text-zinc-200'
                 }`}
               >

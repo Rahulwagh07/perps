@@ -1,0 +1,281 @@
+.exchange,
+.desk {
+  background: #08080a;
+  color: #efeff5;
+  font:
+    13px/1.4 'IBM Plex Sans',
+    Arial,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.exchange {
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+.desk-header {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 6px 12px;
+  border-bottom: 1px solid #242428;
+}
+.desk-header .wordmark {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font: bold 21px Arial;
+  letter-spacing: -1px;
+}
+.desk-header svg[viewBox='0 0 36 32'] {
+  width: 25px;
+  color: #aeabff;
+}
+.desk-title {
+  color: #b4afff;
+}
+.desk-header #deposit-btn {
+  background: #222227;
+  border: 1px solid #34343a;
+  border-radius: 4px;
+}
+.desk {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: clamp(145px, 13vw, 225px) minmax(0, 1fr) clamp(
+      215px,
+      19vw,
+      340px
+    ) clamp(260px, 20vw, 330px);
+  grid-template-rows: minmax(0, 1fr) clamp(125px, 24%, 300px);
+  grid-template-areas: 'markets plot book order' 'markets activity activity order';
+  gap: 5px;
+  padding: 5px;
+  text-align: left;
+}
+.pane {
+  background: #101012;
+  border: 1px solid #252529;
+  border-radius: 4px;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+.pane > .bg-zinc-950 {
+  background: transparent;
+  border: none;
+}
+.desk .font-mono {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+}
+.desk .text-zinc-500 {
+  color: #93929c;
+}
+.desk .text-red-500 {
+  color: #ed7594;
+}
+.desk .text-emerald-500 {
+  color: #49cfbb;
+}
+.desk [class~='bg-red-500/10'] {
+  background: #ea598621;
+}
+.desk [class~='bg-emerald-500/10'] {
+  background: #35c3b020;
+}
+.markets {
+  grid-area: markets;
+  display: flex;
+  flex-direction: column;
+  padding: 6px;
+  gap: 6px;
+}
+.markets label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  background: #1b1b20;
+  padding: 8px;
+  border-radius: 4px;
+}
+.markets input {
+  background: transparent;
+  min-width: 0;
+  width: 100%;
+}
+.symbols {
+  overflow: auto;
+}
+.symbols button {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 9px;
+  border-radius: 3px;
+  font-weight: 500;
+}
+.symbols button::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  background: #585765;
+  border-radius: 50%;
+}
+.symbols button[aria-pressed='true']::before {
+  background: #a69cff;
+}
+.symbols small {
+  color: #9998a4;
+  font-size: 10px;
+}
+.symbols button:hover,
+.desk button[aria-pressed='true'] {
+  background: #25252b;
+  color: white;
+}
+.plot {
+  grid-area: plot;
+}
+.ladder {
+  grid-area: book;
+}
+.execution {
+  grid-area: order;
+  overflow: auto;
+}
+.execution .ticket {
+  height: auto;
+  min-height: 100%;
+}
+.ticket [role='tab'][data-state='active']:first-child {
+  background: #1e3c38;
+  color: #59dbca;
+}
+.ticket [role='tab'][data-state='active']:last-child {
+  background: #44232e;
+  color: #f484a4;
+}
+.ticket button {
+  font-size: 12px;
+  font-weight: 500;
+}
+.ticket input {
+  min-width: 0;
+}
+.ticket-link,
+.ticket button.bg-emerald-500 {
+  background: #37c3ae;
+  color: #081712;
+}
+.ticket button.bg-red-500 {
+  background: #e87999;
+  color: #190911;
+}
+.ticket-link {
+  display: block;
+  padding: 11px;
+  text-align: center;
+  border-radius: 4px;
+  margin-top: auto;
+  font-weight: 600;
+}
+.activity {
+  grid-area: activity;
+}
+.activity [role='tablist'] {
+  height: 36px;
+}
+.activity [role='tab'] {
+  font-size: 12px;
+  padding: 4px 9px;
+  border: 0;
+}
+.activity [role='tab'][data-state='active'],
+.sample-account strong {
+  background: #242429;
+  border-radius: 3px;
+}
+.activity td,
+.activity th {
+  padding: 8px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.sample-account {
+  padding: 12px;
+}
+.sample-account strong {
+  padding: 5px 8px;
+  font-weight: 500;
+}
+.sample-account p {
+  text-align: center;
+  color: #a6a5b1;
+  margin: 36px auto;
+}
+.desk-tabs {
+  display: none;
+}
+@media (max-width: 1040px) {
+  .desk {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(0, 1fr);
+    grid-template-areas: 'markets' 'tabs' 'widget';
+  }
+  .markets {
+    flex-direction: row;
+    align-items: center;
+  }
+  .markets label {
+    width: 130px;
+    flex-shrink: 0;
+  }
+  .symbols {
+    display: flex;
+    white-space: nowrap;
+  }
+  .symbols button {
+    padding: 9px;
+  }
+  .symbols small {
+    display: none;
+  }
+  .desk-tabs {
+    grid-area: tabs;
+    display: flex;
+  }
+  .desk-tabs button {
+    flex: 1;
+    padding: 9px 0;
+    color: #b8b7c2;
+  }
+  .desk .pane:not(.markets) {
+    grid-area: widget;
+    display: none;
+  }
+  .desk[data-view='Chart'] .plot,
+  .desk[data-view='Order book'] .ladder,
+  .desk[data-view='Trade'] .execution,
+  .desk[data-view='Account'] .activity {
+    display: block;
+  }
+}
+@media (max-width: 560px) {
+  .desk-title,
+  .desk-header .wordmark svg {
+    display: none;
+  }
+  .desk-header {
+    gap: 4px;
+    padding-inline: 8px;
+  }
+  .desk-header #deposit-btn {
+    padding-inline: 8px;
+  }
+  .desk-header .ml-auto {
+    gap: 4px;
+  }
+}

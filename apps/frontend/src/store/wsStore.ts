@@ -2,7 +2,7 @@ import { create } from 'zustand'
 import { useMarketStore } from './market'
 import { useAuthStore } from './auth'
 
-interface Depth {
+export interface Depth {
   bids: [string, string][]
   asks: [string, string][]
   lastTradedPrice?: number
