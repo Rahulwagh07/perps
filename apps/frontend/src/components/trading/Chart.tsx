@@ -18,11 +18,11 @@ export function Chart() {
   const seriesRef = useRef<ISeriesApi<'Candlestick'> | null>(null)
   const lastCandleRef = useRef<CandlestickData | null>(null)
   const [interval, setIntervalVal] = useState<ChartInterval>('15m')
-  const [historyLoadedForMarket, setHistoryLoadedForMarket] = useState<
-    string | null
-  >(null)
-  const [noData, setNoData] = useState(false)
-
+  const [source, setSource] = useState<
+    'loading' | 'local' | 'reference' | 'empty' | 'error'
+  >('loading')
+  const lastTrade = depth.lastTradedPrice
+  const hasTrade = !!lastTrade && lastTrade > 0
   useEffect(() => {
     if (!chartContainerRef.current) return
     const chart = createChart(chartContainerRef.current, {
@@ -74,81 +74,109 @@ export function Chart() {
       chart.remove()
     }
   }, [sampleCandles])
-  // Fetch klines data from backend
+
   useEffect(() => {
-    if (!seriesRef.current || !activeMarket) return
-    if (sampleCandles) {
-      seriesRef.current.setData(sampleCandles(interval))
-      chartRef.current?.timeScale().fitContent()
-      return
+    const series = seriesRef.current
+    if (!series) return
+    const controller = new AbortController()
+    const { signal } = controller
+    let refresh: number | undefined
+    function display(bars: CandlestickData[], kind: 'local' | 'reference') {
+      if (signal.aborted) return
+      series?.setData(bars)
+      lastCandleRef.current = kind === 'local' ? (bars.at(-1) ?? null) : null
+      setSource(kind)
+      const scale = chartRef.current?.timeScale()
+      if (bars.length > 100)
+        scale?.setVisibleLogicalRange({
+          from: bars.length - 100,
+          to: bars.length + 2,
+        })
+      else scale?.fitContent()
     }
-    let stale = false
-    const fetchKlines = async () => {
-      try {
-        const res = await api.get(
-          `/klines?marketId=${activeMarket.id}&interval=${interval}`
-        )
-        const data = res.data
-        if (stale || !Array.isArray(data)) return
-        const formattedData = data.map(
-          (d: {
-            time: string | number
-            open: number
-            high: number
-            low: number
-            close: number
-          }) => ({
-            time: d.time as Time,
-            open: fromScale(d.open),
-            high: fromScale(d.high),
-            low: fromScale(d.low),
-            close: fromScale(d.close),
-          })
-        )
-        seriesRef.current?.setData(formattedData)
-        if (formattedData.length > 0) {
-          lastCandleRef.current = formattedData[formattedData.length - 1]
-          setNoData(false)
-        } else {
-          lastCandleRef.current = null
-          setNoData(true)
-        }
-        setHistoryLoadedForMarket(activeMarket.id)
 
-        setTimeout(() => {
-          if (stale) return
-          const timeScale = chartRef.current?.timeScale()
-          if (timeScale && formattedData.length > 0) {
-            const totalCandles = formattedData.length
-            const VISIBLE_CANDLES = 100
-            timeScale.setVisibleLogicalRange({
-              from: totalCandles - VISIBLE_CANDLES,
-              to: totalCandles + 5,
-            })
-          }
-        }, 50)
-      } catch (err) {
-        console.log('Failed to fetch klines', err)
+    async function load() {
+      if (sampleCandles) {
+        display(sampleCandles(interval), 'local')
+        return
       }
+      // The API already converts historical fills to display prices.
+      const { data } = await api.get<CandlestickData[]>('/klines', {
+        params: { marketId: activeMarket.id, interval },
+        signal,
+      })
+      if (signal.aborted) return
+      if (data.length || hasTrade) {
+        display(data, 'local')
+        return
+      }
+
+      // Keep reference prices strictly separate from execution and account data.
+      const symbol = activeMarket.slug
+        .replace(/_PERP$/i, '')
+        .replace(/[-_]/g, '')
+        .toUpperCase()
+      const params = new URLSearchParams({ symbol, interval, limit: '92' })
+      const response = await fetch(
+        'https://fapi.binance.com/fapi/v1/markPriceKlines?' + params,
+        {
+          signal,
+          credentials: 'omit',
+          referrerPolicy: 'no-referrer',
+        }
+      )
+      if (signal.aborted) return
+      if (!response.ok) {
+        series?.setData([])
+        setSource('empty')
+        return
+      }
+      const rows: [number, string, string, string, string][] =
+        await response.json()
+      if (signal.aborted) return
+      if (!rows.length) {
+        series?.setData([])
+        setSource('empty')
+        return
+      }
+      display(
+        rows.map(([time, open, high, low, close]) => ({
+          time: (time / 1000) as Time,
+          open: Number(open),
+          high: Number(high),
+          low: Number(low),
+          close: Number(close),
+        })),
+        'reference'
+      )
+      refresh = window.setTimeout(reload, 60000)
     }
 
-    fetchKlines()
+    function reload() {
+      load().catch(() => {
+        if (signal.aborted) return
+        series?.setData([])
+        setSource('error')
+        refresh = window.setTimeout(reload, 60000)
+      })
+    }
+    reload()
     return () => {
-      stale = true
+      controller.abort()
+      window.clearTimeout(refresh)
     }
-  }, [activeMarket, interval, sampleCandles])
+  }, [activeMarket, interval, sampleCandles, hasTrade])
 
-  // real time live update for the current candle
   useEffect(() => {
     if (
       !seriesRef.current ||
-      depth?.lastTradedPrice === undefined ||
-      !activeMarket
+      sampleCandles ||
+      source !== 'local' ||
+      !lastTrade ||
+      lastTrade <= 0
     )
       return
-    if (historyLoadedForMarket !== activeMarket.id) return
-
-    const price = fromScale(depth.lastTradedPrice)
+    const price = fromScale(lastTrade)
     let intervalMs = 60 * 1000
     if (interval === '5m') intervalMs = 5 * 60 * 1000
     if (interval === '15m') intervalMs = 15 * 60 * 1000
@@ -193,7 +221,7 @@ export function Chart() {
       seriesRef.current.update(updatedCandle)
       lastCandleRef.current = updatedCandle
     }
-  }, [depth?.lastTradedPrice, interval, historyLoadedForMarket, activeMarket])
+  }, [lastTrade, interval, source, sampleCandles])
 
   return (
     <div className="relative h-full w-full bg-zinc-950 flex flex-col border-r border-zinc-800">
@@ -208,7 +236,12 @@ export function Chart() {
             {CHART_INTERVALS.map(inv => (
               <button
                 key={inv}
-                onClick={() => setIntervalVal(inv)}
+                onClick={() => {
+                  if (inv === interval) return
+                  setSource('loading')
+                  seriesRef.current?.setData([])
+                  setIntervalVal(inv)
+                }}
                 className={`px-2 py-1 text-xs font-medium rounded transition-all ${
                   interval === inv
                     ? 'bg-zinc-800 text-white'
@@ -223,14 +256,19 @@ export function Chart() {
       </div>
 
       <div className="relative flex-1 w-full">
-        {!activeMarket && (
-          <div className="absolute inset-0 z-10 flex items-center justify-center bg-zinc-950/80 text-zinc-500">
-            No market selected
-          </div>
+        {source === 'reference' && (
+          <span className="chart-source">Binance mark price · 1m refresh</span>
         )}
-        {activeMarket && noData && (
-          <div className="absolute inset-0 z-10 flex items-center justify-center bg-zinc-950/80 text-zinc-500">
-            Data not available
+        {source !== 'local' && source !== 'reference' && (
+          <div
+            className="absolute inset-0 z-10 grid place-items-center text-zinc-400 bg-zinc-950/80"
+            role="status"
+          >
+            {source === 'loading'
+              ? 'Loading chart…'
+              : source === 'empty'
+                ? 'Waiting for the first trade'
+                : 'Chart unavailable'}
           </div>
         )}
         <div
