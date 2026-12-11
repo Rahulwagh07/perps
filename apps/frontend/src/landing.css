@@ -1,3 +1,9 @@
+@media (prefers-reduced-motion: no-preference) {
+  html:has(.landing.home) {
+    scroll-behavior: smooth;
+  }
+}
+
 .landing {
   --paper: #0c0c0e;
   --accent: #b4afff;
@@ -51,8 +57,7 @@
 .landing .btn,
 .landing .hero-actions,
 .landing footer a:not(.wordmark),
-.landing .eyebrow,
-.preview-bar span {
+.landing .eyebrow {
   font: 500 12px var(--mono);
   text-transform: uppercase;
   letter-spacing: 0.025em;
@@ -180,7 +185,6 @@
     400 clamp(34px, 3.8vw, 64px)/1.1 Arial,
     sans-serif;
   letter-spacing: -0.06em;
-  margin-top: 18px;
 }
 .section-intro > p,
 .questions details p {
@@ -201,10 +205,6 @@
 .preview-bar {
   padding: 0 14px;
   height: 44px;
-}
-.preview-bar span {
-  color: var(--accent);
-  font-size: 10px;
 }
 .landing .preview-bar .wordmark {
   font-size: 18px;

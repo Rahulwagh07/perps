@@ -204,7 +204,7 @@ export function Chart() {
             : 'Loading...'}
         </h2>
         {activeMarket && (
-          <div className="flex bg-zinc-900 rounded-md p-0.5 border border-zinc-800">
+          <div className="flex gap-0.5">
             {CHART_INTERVALS.map(inv => (
               <button
                 key={inv}

@@ -1,3 +1,4 @@
+import { PreviewPositions } from '../landing/PreviewPositions'
 import { useState } from 'react'
 import { Search } from 'lucide-react'
 import type { Market } from '../../store/market'
@@ -72,10 +73,7 @@ export function Terminal({ instrument, markets, select }: Props) {
         </section>
         <section className="pane activity">
           {sampleCandles ? (
-            <div className="sample-account">
-              <strong>Positions</strong>
-              <p>Sample data · Orders are disabled in this preview.</p>
-            </div>
+            <PreviewPositions symbol={activeMarket.id} />
           ) : (
             <UserPanel />
           )}

@@ -194,7 +194,7 @@
   border: 0;
 }
 .activity [role='tab'][data-state='active'],
-.sample-account strong {
+.preview-positions strong {
   background: #242429;
   border-radius: 3px;
 }
@@ -204,17 +204,30 @@
   font-size: 12px;
   white-space: nowrap;
 }
-.sample-account {
-  padding: 12px;
+.preview-positions {
+  height: 100%;
+  overflow: auto;
+  padding: 8px;
 }
-.sample-account strong {
-  padding: 5px 8px;
+.preview-positions strong {
+  display: inline-block;
+  padding: 4px 8px;
   font-weight: 500;
 }
-.sample-account p {
-  text-align: center;
+.preview-positions table {
+  width: 100%;
+  text-align: right;
+}
+.preview-positions th {
   color: #a6a5b1;
-  margin: 36px auto;
+  font-weight: 400;
+}
+.preview-positions td {
+  border-top: 1px solid #252529;
+  padding-block: 6px;
+}
+.preview-positions tr > :first-child {
+  text-align: left;
 }
 .desk-tabs {
   display: none;

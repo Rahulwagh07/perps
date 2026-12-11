@@ -3,7 +3,12 @@ import type { Time } from 'lightweight-charts'
 import type { Instrument } from '../trading/instrument'
 
 // Fixed examples keep the public preview independent of account and socket state.
-function sample(symbol: string, price: number, seed: number): Instrument {
+function sample(
+  symbol: string,
+  price: number,
+  seed: number,
+  size: number
+): Instrument & { size: number; price: number } {
   const side = (direction: number): [string, string][] =>
     Array.from({ length: 15 }, (_, i) => [
       String(
@@ -17,6 +22,8 @@ function sample(symbol: string, price: number, seed: number): Instrument {
       ),
     ])
   return {
+    size,
+    price,
     activeMarket: { id: symbol, slug: symbol + '_USDT_PERP', imageUrl: '' },
     depth: {
       bids: side(-1),
@@ -52,10 +59,10 @@ function sample(symbol: string, price: number, seed: number): Instrument {
 }
 
 export const examples = [
-  sample('BTC', 94582.36, 1),
-  sample('ETH', 3245.18, 3),
-  sample('SOL', 182.47, 5),
-  sample('BNB', 648.22, 6),
-  sample('AVAX', 32.89, 2),
-  sample('LINK', 21.17, 4),
+  sample('BTC', 94582.36, 1, 0.025),
+  sample('ETH', 3245.18, 3, -0.4),
+  sample('SOL', 182.47, 5, 8),
+  sample('BNB', 648.22, 6, -2),
+  sample('AVAX', 32.89, 2, 40),
+  sample('LINK', 21.17, 4, -60),
 ]

@@ -9,7 +9,7 @@ import { examples } from '../components/landing/examples'
 const questions = [
   [
     'Can I try the terminal without an account?',
-    'Yes. The preview uses sample prices. Switch contracts, change the chart interval or edit the order ticket. The preview cannot send orders.',
+    'Yes. Switch contracts, change the chart interval or edit the order ticket here. Log in to place orders.',
   ],
   [
     'What can I see before placing an order?',
@@ -43,19 +43,14 @@ export function Landing() {
         <>
           <section className="product" id="terminal">
             <div className="section-intro">
-              <div>
-                <p className="eyebrow">01 / Terminal preview</p>
-                <h2>Inside the terminal.</h2>
-              </div>
+              <h2>Inside the terminal.</h2>
               <p>
-                Pick a contract, inspect the depth, and try the order ticket
-                using sample prices.
+                Pick a contract, inspect the depth, and try the order ticket.
               </p>
             </div>
             <div className="preview">
               <div className="preview-bar">
                 <Brand />
-                <span>Sample data</span>
               </div>
               <Terminal
                 instrument={instrument}
@@ -69,10 +64,7 @@ export function Landing() {
             </div>
           </section>
           <section className="questions" id="faq">
-            <div>
-              <p className="eyebrow">02 / FAQ</p>
-              <h2>Common questions.</h2>
-            </div>
+            <h2>Common questions.</h2>
             <div>
               {questions.map(([title, text]) => (
                 <details key={title}>
