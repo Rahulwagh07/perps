@@ -7,11 +7,16 @@ function draw(ctx: CanvasRenderingContext2D, w: number, h: number, t: number) {
   const { sin, cos, exp } = Math
 
   // A fixed star field above the moving surface.
-  ctx.fillStyle = '#83ffeb'
+  ctx.fillStyle = '#cdcaff'
   for (let i = 1; i < w / 3; i++) {
     const size = i % 13 ? 1 : 2
     ctx.globalAlpha = 0.32 + 0.25 * sin(i + t)
-    ctx.fillRect((i * 73.31 % 101) / 101 * w, (0.4 + 0.36 * sin(i * 47.323)) * h, size, size)
+    ctx.fillRect(
+      (((i * 73.31) % 101) / 101) * w,
+      (0.4 + 0.36 * sin(i * 47.323)) * h,
+      size,
+      size
+    )
   }
 
   // Project each row of the height field through a perspective camera.
@@ -25,7 +30,7 @@ function draw(ctx: CanvasRenderingContext2D, w: number, h: number, t: number) {
     const swell = sin(8 * z + t)
     const crest = exp(-((z - 0.43) ** 2) * 30)
     const light = (0.15 + 0.85 * crest) * Math.min(1, z * 9, (1 - z) * 5)
-    const step = w * scale / columns
+    const step = (w * scale) / columns
     const start = w / 2 - Math.ceil(w / (2 * step)) * step
     ctx.beginPath()
     let count = 0
@@ -34,16 +39,18 @@ function draw(ctx: CanvasRenderingContext2D, w: number, h: number, t: number) {
       const left = exp(-((x + 0.49 + 0.07 * swell) ** 2) * 18)
       const right = exp(-((x - 0.48 + 0.06 * cos(t + 9 * z)) ** 2) * 24)
       const ripple = sin(12 * x + 8 * z + t) + 0.45 * cos(19 * x - 13 * z - t)
-      const height = (left + right) * (0.19 + crest * 0.29 + 0.08 * swell)
-        + ripple * (0.045 + 0.045 * crest) + 0.05 * sin(16 * z - t + 5 * x)
+      const height =
+        (left * 0.65 + right * 1.12) * (0.19 + crest * 0.29 + 0.08 * swell) +
+        ripple * (0.045 + 0.045 * crest) +
+        0.05 * sin(16 * z - t + 5 * x)
       const y = h * (0.42 + scale * (0.49 - height))
       points[count++] = y
       ctx.lineTo(px, y)
     }
-    ctx.strokeStyle = '#10dabc'
+    ctx.strokeStyle = '#8481cf'
     ctx.globalAlpha = light * (row % 9 ? 0.22 : 0.55)
     ctx.stroke()
-    ctx.fillStyle = '#62ffe3'
+    ctx.fillStyle = '#c6c4ff'
     ctx.globalAlpha = light * 0.85
     const size = scale * 1.55
     for (let i = 0; i < count; i++) {
@@ -54,7 +61,9 @@ function draw(ctx: CanvasRenderingContext2D, w: number, h: number, t: number) {
 
 export function WaveField() {
   const canvas = useRef<HTMLCanvasElement>(null)
-  const [paused, setPaused] = useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches)
+  const [paused, setPaused] = useState(
+    () => matchMedia('(prefers-reduced-motion: reduce)').matches
+  )
   const time = useRef(0)
 
   useEffect(() => {
@@ -96,8 +105,11 @@ export function WaveField() {
   return (
     <>
       <canvas className="waves" ref={canvas} aria-hidden />
-      <button className="motion" aria-label={paused ? 'Play animation' : 'Pause animation'}
-        onClick={() => setPaused(!paused)}>
+      <button
+        className="motion"
+        aria-label={paused ? 'Play animation' : 'Pause animation'}
+        onClick={() => setPaused(!paused)}
+      >
         {paused ? <Play size={14} /> : <Pause size={14} />}
       </button>
     </>
