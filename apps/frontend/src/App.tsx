@@ -9,8 +9,10 @@ import { Login } from './pages/Login'
 import { Signup } from './pages/Signup'
 import { Trade } from './pages/Trade'
 import { AddMarket } from './pages/AddMarket'
+import { Landing } from './pages/Landing'
 import { useAuthStore } from './store/auth'
 import { Toaster } from './components/ui/sonner'
+import './styles/landing.css'
 
 const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
   const isAuthenticated = useAuthStore(state => state.isAuthenticated)
@@ -26,7 +28,7 @@ function App() {
     <Router>
       <div className="min-h-screen bg-zinc-950 text-zinc-50 font-sans selection:bg-zinc-800">
         <Routes>
-          <Route path="/" element={<Navigate to="/perps" />} />
+          <Route path="/" element={<Landing />} />
           <Route path="/login" element={<Login />} />
           <Route path="/signup" element={<Signup />} />
           <Route

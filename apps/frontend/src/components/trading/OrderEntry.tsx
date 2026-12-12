@@ -1,18 +1,17 @@
+import { Link } from 'react-router-dom'
 import { useState } from 'react'
 import { api } from '../../lib/api'
-import { useMarketStore } from '../../store/market'
+import { useInstrument } from './instrument'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import { toast } from 'sonner'
-import { useWebSocket } from '../../hooks/useWebSocket'
 import { Slider } from '@/components/ui/slider'
 import { fromScale, calculateLiquidationPrice } from '../../lib/utils'
 import { DEFAULT_SLIPPAGE_BPS, SLIPPAGE_OPTIONS_BPS } from '../../lib/constants'
 
 export function OrderEntry() {
-  const { activeMarket } = useMarketStore()
-  const { depth } = useWebSocket()
+  const { activeMarket, depth, sampleCandles } = useInstrument()
 
   const [side, setSide] = useState<'buy' | 'sell'>('buy')
   const [type, setType] = useState<'market' | 'limit'>('limit')
@@ -49,7 +48,7 @@ export function OrderEntry() {
   }
 
   const handlePlaceOrder = async () => {
-    if (!activeMarket) return
+    if (sampleCandles || !activeMarket) return
 
     const estimatedPrice = getEstimatedPrice()
     if (estimatedPrice === 0) {
@@ -106,13 +105,14 @@ export function OrderEntry() {
   }
 
   return (
-    <div className="flex flex-col h-full bg-zinc-950 p-4 w-full">
+    <div className="flex flex-col h-full bg-zinc-950 p-3 w-full ticket">
+      <h2 className="mb-3 font-semibold">Execution</h2>
       <Tabs
         defaultValue="buy"
         onValueChange={(v: string) => setSide(v as 'buy' | 'sell')}
         className="w-full"
       >
-        <TabsList className="grid w-full grid-cols-2 bg-zinc-900 p-1 mb-4 h-12">
+        <TabsList className="grid w-full grid-cols-2 bg-zinc-900 p-1 mb-3 h-9">
           <TabsTrigger
             value="buy"
             className="data-[state=active]:bg-emerald-500 data-[state=active]:text-white font-bold"
@@ -128,13 +128,13 @@ export function OrderEntry() {
         </TabsList>
       </Tabs>
 
-      <div className="flex items-center gap-2 mb-6">
+      <div className="flex items-center gap-2 mb-3">
         <div className="flex bg-zinc-900/80 rounded-md p-1 border border-zinc-800">
           <button
             onClick={() => setType('market')}
-            className={`px-4 py-1 text-sm font-medium rounded transition-all ${
+            className={`px-2 py-1 text-xs font-medium rounded transition-all ${
               type === 'market'
-                ? 'bg-zinc-800 text-cyan-400 border border-cyan-500/50 shadow-sm'
+                ? 'bg-zinc-800 text-white border border-zinc-700 shadow-sm'
                 : 'text-zinc-400 hover:text-zinc-200 border border-transparent'
             }`}
           >
@@ -142,9 +142,9 @@ export function OrderEntry() {
           </button>
           <button
             onClick={() => setType('limit')}
-            className={`px-4 py-1 text-sm font-medium rounded transition-all ${
+            className={`px-2 py-1 text-xs font-medium rounded transition-all ${
               type === 'limit'
-                ? 'bg-zinc-800 text-cyan-400 border border-cyan-500/50 shadow-sm'
+                ? 'bg-zinc-800 text-white border border-zinc-700 shadow-sm'
                 : 'text-zinc-400 hover:text-zinc-200 border border-transparent'
             }`}
           >
@@ -163,10 +163,11 @@ export function OrderEntry() {
           ) : (
             <div className="relative w-full">
               <span className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500 text-xs">
-                USDT
+                {activeMarket.slug.split(/[-_]/)[1] ?? 'USDT'}
               </span>
               <Input
                 type="number"
+                aria-label="Limit price"
                 placeholder={getEstimatedPrice().toFixed(2)}
                 value={price}
                 onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
@@ -186,6 +187,7 @@ export function OrderEntry() {
           </div>
           <Input
             type="number"
+            aria-label="Amount"
             placeholder="0.00"
             value={quantity}
             onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
@@ -196,7 +198,7 @@ export function OrderEntry() {
         </div>
 
         {/* Leverage Slider */}
-        <div className="space-y-4 pt-4 border-t border-zinc-800 mt-6">
+        <div className="space-y-2 pt-3 border-t border-zinc-800 mt-3">
           <div className="flex justify-between items-center text-zinc-400">
             <button
               className="p-1 hover:text-zinc-100 font-mono"
@@ -271,17 +273,23 @@ export function OrderEntry() {
         estimatedPrice={getEstimatedPrice()}
       />
 
-      <Button
-        className={`w-full h-12 font-bold text-lg mt-2 ${
-          side === 'buy'
-            ? 'bg-emerald-500 hover:bg-emerald-600 text-white'
-            : 'bg-red-500 hover:bg-red-600 text-white'
-        }`}
-        onClick={handlePlaceOrder}
-        disabled={loading || !quantity || (type === 'limit' && !price)}
-      >
-        {side === 'buy' ? 'Buy / Long' : 'Sell / Short'}
-      </Button>
+      {sampleCandles ? (
+        <Link className="ticket-link" to="/perps">
+          Open terminal
+        </Link>
+      ) : (
+        <Button
+          className={`w-full h-10 font-semibold text-sm mt-auto shrink-0 ${
+            side === 'buy'
+              ? 'bg-emerald-500 hover:bg-emerald-600 text-white'
+              : 'bg-red-500 hover:bg-red-600 text-white'
+          }`}
+          onClick={handlePlaceOrder}
+          disabled={loading || !quantity || (type === 'limit' && !price)}
+        >
+          {side === 'buy' ? 'Buy / Long' : 'Sell / Short'}
+        </Button>
+      )}
     </div>
   )
 }
