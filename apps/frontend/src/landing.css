@@ -88,7 +88,7 @@
 .landing .btn-light:hover {
   background: #d8d5ff;
 }
-.landing .nav a:not(.btn):hover,
+.landing .nav-cta a:not(.btn):hover,
 .hero-actions a:not(.btn):hover {
   color: var(--accent);
 }
