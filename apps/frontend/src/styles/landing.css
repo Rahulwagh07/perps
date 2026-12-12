@@ -10,13 +10,14 @@
   --rule: #2c2c31;
   --mono: 'IBM Plex Mono', monospace;
   --pad: clamp(22px, 5vw, 90px);
+  --gutter: clamp(16px, 3vw, 56px);
   background: var(--paper);
   color: #f4f4fa;
   font-family: 'IBM Plex Sans', Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
 }
 .landing.home {
-  max-width: 1660px;
+  max-width: 1440px;
   width: 94%;
   margin: auto;
   border-inline: 1px solid var(--rule);
@@ -34,7 +35,7 @@
 .landing .nav,
 .landing footer {
   justify-content: space-between;
-  padding: 0 clamp(16px, 3vw, 56px);
+  padding: 0 var(--gutter);
 }
 .landing .nav {
   height: 74px;
@@ -165,7 +166,7 @@
 }
 .landing .product,
 .landing .questions {
-  padding: clamp(60px, 8vw, 128px) 3vw;
+  padding: clamp(60px, 8vw, 128px) var(--gutter);
 }
 .landing .section-intro,
 .landing .questions {
