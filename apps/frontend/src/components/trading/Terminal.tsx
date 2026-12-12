@@ -7,7 +7,7 @@ import { Chart } from './Chart'
 import { Orderbook } from './Orderbook'
 import { OrderEntry } from './OrderEntry'
 import { UserPanel } from './UserPanel'
-import './terminal.css'
+import '@/styles/terminal.css'
 
 type Props = {
   instrument: Instrument

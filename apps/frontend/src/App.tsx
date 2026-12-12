@@ -12,7 +12,7 @@ import { AddMarket } from './pages/AddMarket'
 import { Landing } from './pages/Landing'
 import { useAuthStore } from './store/auth'
 import { Toaster } from './components/ui/sonner'
-import './landing.css'
+import './styles/landing.css'
 
 const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
   const isAuthenticated = useAuthStore(state => state.isAuthenticated)

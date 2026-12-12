@@ -1,91 +1,41 @@
+import { Plus } from 'lucide-react'
+import { useWsStore } from '@/store/wsStore'
 import { TerminalBar } from './TerminalBar'
-import { useEffect } from 'react'
-import { api } from '../../lib/api'
-import { useAuthStore } from '../../store/auth'
-import { useUserDataStore } from '../../store/userData'
-import { useWebSocket } from '../../hooks/useWebSocket'
-import { formatPrice } from '../../lib/utils'
-import {
-  Dialog,
-  DialogContent,
-  DialogTitle,
-  DialogDescription,
-  DialogClose,
-  DialogTrigger,
-} from '@/components/ui/dialog'
-import { Wallet, LogOut, Plus } from 'lucide-react'
+import { WalletBalance } from './WalletBalance'
 import { DepositModal } from './DepositModal'
+import { LogoutDialog } from './LogoutDialog'
+
+const statusColors = {
+  connected: 'bg-[#49cfbb]',
+  connecting: 'bg-[#edb95e]',
+  disconnected: 'bg-[#ed7594]',
+}
+
+function ConnectionStatus() {
+  const status = useWsStore(state => state.status)
+  return (
+    <span className="mr-2.5 flex items-center gap-[7px] font-plex-mono text-[10px] font-medium uppercase tracking-[.04em] text-[#b5b4bf] max-[721px]:hidden">
+      <span className={'size-1.5 rounded-full ' + statusColors[status]} />
+      {status}
+    </span>
+  )
+}
 
 export function Header() {
-  const { balance, setBalance } = useUserDataStore()
-  const logout = useAuthStore(state => state.logout)
-
-  const { userUpdateCount, status } = useWebSocket()
-
-  useEffect(() => {
-    let cancelled = false
-    async function fetchBalance() {
-      try {
-        const { data } = await api.get('/balance')
-        if (!cancelled) setBalance(data.available)
-      } catch (err) {
-        console.error('Failed to fetch balance', err)
-      }
-    }
-
-    fetchBalance()
-    return () => {
-      cancelled = true
-    }
-  }, [setBalance, userUpdateCount])
-
   return (
     <TerminalBar>
-      <div className="account-controls">
-        <span className="connection" data-status={status}>
-          {status}
-        </span>
-        <span className="wallet-balance" title="Available balance">
-          <Wallet size={15} /> $<span>{formatPrice(balance)}</span>
-        </span>
+      <div className="ml-auto flex items-center gap-2.5 max-[721px]:gap-1.5">
+        <ConnectionStatus />
+        <WalletBalance />
         <DepositModal>
-          <button className="desk-action" id="deposit-btn">
+          <button
+            className="desk-action primary h-8 max-[721px]:px-2"
+            id="deposit-btn"
+          >
             <Plus size={14} /> Deposit
           </button>
         </DepositModal>
-        <Dialog>
-          <DialogTrigger asChild>
-            <button
-              type="button"
-              className="logout-trigger"
-              aria-label="Log out"
-              title="Log out"
-            >
-              <LogOut size={16} />
-            </button>
-          </DialogTrigger>
-          <DialogContent className="terminal-dialog">
-            <LogOut size={22} className="dialog-icon" />
-            <DialogTitle>Log out of Perps?</DialogTitle>
-            <DialogDescription>
-              Your open orders and positions will stay active.
-            </DialogDescription>
-            <div className="dialog-actions">
-              <DialogClose asChild>
-                <button className="desk-action">Cancel</button>
-              </DialogClose>
-              <button
-                className="desk-action primary"
-                onClick={() => {
-                  useUserDataStore.setState(useUserDataStore.getInitialState())
-                  logout()
-                }}
-              >
-                Log out
-              </button>
-            </div>
-          </DialogContent>
-        </Dialog>
+        <LogoutDialog />
       </div>
     </TerminalBar>
   )

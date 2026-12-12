@@ -26,3 +26,12 @@
     transition: background-color 5000s ease-in-out 0s;
   }
 }
+
+@layer components {
+  .desk-action {
+    @apply flex items-center justify-center gap-1.5 rounded border border-[#35353e] bg-[#18181d] px-3 font-plex-mono text-[11px] font-medium uppercase tracking-[.04em] hover:border-lavender disabled:cursor-not-allowed disabled:opacity-45;
+  }
+  .desk-action.primary {
+    @apply border-transparent bg-[#f4f4fa] text-[#101014] hover:bg-[#dcd9ff];
+  }
+}

@@ -4,15 +4,8 @@ import { toast } from 'sonner'
 import { api } from '../../lib/api'
 import { useUserDataStore } from '../../store/userData'
 import { MAX_DEPOSIT_AMOUNT } from '../../lib/constants'
-import {
-  Dialog,
-  DialogContent,
-  DialogTrigger,
-  DialogClose,
-  DialogTitle,
-  DialogDescription,
-} from '@/components/ui/dialog'
-
+import { Dialog, DialogTrigger } from '@/components/ui/dialog'
+import { AccountDialogContent } from './AccountDialogContent'
 export function DepositModal({ children }: { children: ReactElement }) {
   const [open, setOpen] = useState(false)
   const [amount, setAmount] = useState('')
@@ -55,15 +48,39 @@ export function DepositModal({ children }: { children: ReactElement }) {
       }}
     >
       <DialogTrigger asChild>{children}</DialogTrigger>
-      <DialogContent className="terminal-dialog">
-        <Wallet size={22} className="dialog-icon" />
-        <DialogTitle>Deposit funds</DialogTitle>
-        <DialogDescription>Add USDT to your trading balance.</DialogDescription>
-        <div className="deposit-field">
-          <label htmlFor="deposit-amount">Amount</label>
-          <div>
+      <AccountDialogContent
+        icon={Wallet}
+        title="Deposit funds"
+        description="Add USDT to your trading balance."
+        busy={loading}
+        action={
+          <button
+            id="deposit-submit-btn"
+            onClick={handleDeposit}
+            disabled={loading || !valid}
+            className="desk-action primary h-10"
+          >
+            {loading ? (
+              <>
+                <LoaderCircle className="animate-spin" size={15} /> Processing…
+              </>
+            ) : (
+              'Deposit'
+            )}
+          </button>
+        }
+      >
+        <div className="mt-3 text-xs text-[#aeadba]">
+          <label
+            className="font-plex-mono text-[11px] font-medium uppercase tracking-[.04em] text-[#ceccd6]"
+            htmlFor="deposit-amount"
+          >
+            Amount
+          </label>
+          <div className="my-1.5 flex items-center gap-2.5 rounded-[5px] border border-[#36363f] bg-[#0c0c0e] px-3 py-2.5 focus-within:border-lavender">
             <input
               id="deposit-amount"
+              className="min-w-0 flex-1 bg-transparent font-plex-mono text-xl text-[#f4f4fa] outline-none"
               type="number"
               min="1"
               step="1"
@@ -77,35 +94,18 @@ export function DepositModal({ children }: { children: ReactElement }) {
             />
             <span>USDT</span>
           </div>
-          <p id="deposit-hint" aria-live="polite">
+          <p
+            id="deposit-hint"
+            className={amount && !valid ? 'text-[#ed7594]' : undefined}
+            aria-live="polite"
+          >
             {amount && !valid
               ? 'Enter a whole number from 1 to '
               : 'Maximum deposit: '}
             {MAX_DEPOSIT_AMOUNT.toLocaleString()} USDT
           </p>
         </div>
-        <div className="dialog-actions">
-          <DialogClose asChild>
-            <button disabled={loading} className="desk-action">
-              Cancel
-            </button>
-          </DialogClose>
-          <button
-            id="deposit-submit-btn"
-            onClick={handleDeposit}
-            disabled={loading || !valid}
-            className="desk-action primary"
-          >
-            {loading ? (
-              <>
-                <LoaderCircle className="animate-spin" size={15} /> Processing…
-              </>
-            ) : (
-              'Deposit'
-            )}
-          </button>
-        </div>
-      </DialogContent>
+      </AccountDialogContent>
     </Dialog>
   )
 }
