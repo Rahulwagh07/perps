@@ -49,8 +49,7 @@
 .desk-title,
 .connection,
 .desk-action,
-.deposit-field label,
-.chart-source {
+.deposit-field label {
   font:
     500 11px 'IBM Plex Mono',
     monospace;
@@ -193,17 +192,6 @@
 }
 .deposit-field:has([aria-invalid='true']) p {
   color: #ed7594;
-}
-.chart-source {
-  position: absolute;
-  z-index: 1;
-  pointer-events: none;
-  left: 10px;
-  top: 10px;
-  color: #b4afff;
-  font-size: 10px;
-  background: #101012dc;
-  padding: 4px;
 }
 .desk {
   flex: 1;
